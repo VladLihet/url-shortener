@@ -79,3 +79,12 @@ jobs:
         run: |
           docker run --rm -e DATABASE_URL=postgresql+psycopg://x:x@localhost/x_test \
             url-shortener:ci python -c "import app.main; print('image OK')"
+
+      - name: Scan image with Trivy
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: url-shortener:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+          format: table
