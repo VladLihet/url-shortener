@@ -85,4 +85,4 @@ def redirect_to_target(code: str, session: SessionDep):
         update(Link).where(Link.id == link.id).values(clicks=Link.clicks + 1)
     )
     session.commit()
-    return RedirectResponse(target_url, status_code=status.HTTP_307_TEMPORARY_REDIRECT)
+    return RedirectResponse(target_url, status_code=status.HTTP_302_TEMPORARY_REDIRECT)
