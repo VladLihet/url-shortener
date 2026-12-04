@@ -1,4 +1,4 @@
-# Url-shortener: DevOps Portofolio Project
+# Url-shortener: DevOps Portfolio Project
 
 [![CI](https://github.com/VladLihet/url-shortener/actions/workflows/ci.yml/badge.svg)](https://github.com/VladLihet/url-shortener/actions/workflows/ci.yml)
 
