@@ -84,8 +84,7 @@ jobs:
           load: true
           push: false
           tags: url-shortener:ci
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          no-cache: true
 
       - name: Smoke test
         run: |
@@ -117,5 +116,4 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-
+          no-cache: true
