@@ -1,8 +1,37 @@
+from sqlalchemy.exc import OperationalError
+
+from app.db import get_session
+from app.main import app
+
+
+class BrokenSession:
+    def execute(self, *args, **kwargs):
+        raise OperationalError("SELECT 1", {}, Exception("database is down"))
+
+
 def test_health(client):
     response = client.get("/health")
 
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
+
+
+def test_ready(client):
+    response = client.get("/ready")
+
+    assert response.status_code == 200
+    assert response.json() == {"status": "ready"}
+
+
+def test_ready_returns_503_when_db_is_down(client):
+    app.dependency_overrides[get_session] = lambda: BrokenSession()
+    try:
+        response = client.get("/ready")
+    finally:
+        app.dependency_overrides.clear()
+
+    assert response.status_code == 503
+    assert response.json() == {"detail": "Database unavailable"}
 
 
 def test_create_link(client):
