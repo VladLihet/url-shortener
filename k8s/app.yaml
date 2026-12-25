@@ -28,7 +28,7 @@ spec:
     spec:
       containers:
         - name: url-shortener
-          image: ghcr.io/vladlihet/url-shortener:e6bb059
+          image: ghcr.io/vladlihet/url-shortener:218e5af
           ports:
             - containerPort: 8000
           env:
@@ -59,3 +59,26 @@ spec:
                   key: DATABASE_PORT
             - name: DATABASE_URL
               value: "postgresql+psycopg://$(POSTGRES_USER):$(POSTGRES_PASSWORD)@$(DATABASE_HOST):$(DATABASE_PORT)/$(POSTGRES_DB)"
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            failureThreshold: 3
+
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 6
+
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              memory: 256Mi
+
