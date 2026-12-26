@@ -37,14 +37,55 @@ Dockerfile            Container image
 .github/workflows/    CI/CD pipeline
 ```
 
+## Getting started
+
+**Prerequisites:** Git, Docker Desktop (includes Docker Compose).
+For running tests locally: [uv](https://docs.astral.sh/uv/).
+For Kubernetes: also kind and kubectl (see below).
+
+```powershell
+git clone https://github.com/VladLihet/url-shortener.git
+cd url-shortener
+cp .env.example .env    # then set your own values
+```
+
 ## Quick start (Docker Compose)
 
 ```bash
-cp .env.example .env    # then set your own values
 docker compose up --build
 ```
 
 The API is then available at http://localhost:8000 (interactive docs at `/docs`).
+
+## Running tests locally
+
+The tests run against a real PostgreSQL database, in a separate `urlshortener_test` database.
+
+```powershell
+# Start the database
+docker compose up -d db
+
+# Load the values from .env into this terminal
+Get-Content .env | ForEach-Object { $k, $v = $_ -split '=', 2; Set-Item "env:$k" $v.Trim() }
+
+# Create the test database (only needed once)
+docker compose exec db createdb -U $env:POSTGRES_USER urlshortener_test
+
+# Point the tests to the test database and run them
+$env:DATABASE_URL = "postgresql+psycopg://$($env:POSTGRES_USER):$($env:POSTGRES_PASSWORD)@127.0.0.1:5432/urlshortener_test"
+uv sync
+uv run pytest -v
+```
+
+- The tests drop and recreate all tables, so they refuse to run unless the database name ends in `_test`.
+- Use `127.0.0.1`, not `localhost`: on Windows, `localhost` tries IPv6 first, which makes every connection wait for a timeout.
+
+Linting (the same checks as in CI):
+
+```powershell
+uv run ruff check .
+uv run ruff format --check .
+```
 
 ## Deploy to Kubernetes (kind)
 
@@ -69,7 +110,7 @@ kubectl config set-context --current --namespace=url-shortener
 
 **3. Create the database Secret**
 
-The credentials are read from your local `.env` file (see Quick start) and never committed.
+The credentials are read from your local `.env` file (created in Getting started) and never committed.
 See `examples/secret.example.yaml` for the expected keys.
 
 ```powershell
@@ -111,3 +152,11 @@ curl.exe http://127.0.0.1:8080/ready     # readiness: the app can reach the data
 - **Bad deploys:** deployed a non-existent image tag and a too-low memory limit (`OOMKilled`); the old pods kept serving traffic, then `kubectl rollout undo` restored the previous version
 - **Drift:** scaled manually, detected the difference with `kubectl diff`, and restored the state from Git with `kubectl apply`
 - **Rebuild from Git:** deleted the cluster and recreated it from the manifests in this repository
+
+## Cleanup
+
+```powershell
+docker compose down                        # stop the app and database (keeps the data)
+docker compose down -v                     # also delete the database volume
+kind delete cluster --name url-shortener   # delete the Kubernetes cluster
+```
