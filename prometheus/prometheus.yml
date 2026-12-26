@@ -1,7 +1,7 @@
 global:
   scrape_interval: 15s
 
-scrape_configs:
+scarpe_configs:
   - job_name: url-shortener
     static_configs:
       - targets: ["app:8000"]
