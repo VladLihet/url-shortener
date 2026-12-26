@@ -1,14 +1,14 @@
 services:
-  
+
   app:
     build: .
-    
+
     ports:
       - "8000:8000"
-    
+
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
-    
+
     depends_on:
       db:
         condition: service_healthy
@@ -21,7 +21,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
 
-    ports: 
+    ports:
       - "127.0.0.1:5432:5432"
 
     volumes:
@@ -32,6 +32,15 @@ services:
       interval: 5s
       timeout: 3s
       retries: 5
+
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+    depends_on:
+      - app
 
 volumes:
   pgdata:
