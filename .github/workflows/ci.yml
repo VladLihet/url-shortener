@@ -24,6 +24,14 @@ jobs:
       - name: Check formatting
         run: uv run ruff format --check .
 
+      - name: Check Prometheus config
+        run: >
+          docker run --rm
+          -v ${{ github.workspace }}/prometheus:/etc/prometheus:ro
+          --entrypoint promtool
+          prom/prometheus:v3.17.0
+          check config /etc/prometheus/prometheus.yml
+
   test:
     runs-on: ubuntu-latest
 
