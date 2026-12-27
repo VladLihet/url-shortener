@@ -1,0 +1,43 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: url-shortener-alerts
+  namespace: url-shortener
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: url-shortener
+      rules:
+        - alert: UrlShortenerHighErrorRate
+          expr: |
+            sum(rate(http_requests_total{namespace="url-shortener", path!~"/metrics|/health|/ready", status=~"5.."}[5m]))
+            /
+            sum(rate(http_requests_total{namespace="url-shortener", path!~"/metrics|/health|/ready"}[5m]))
+            > 0.05
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "High 5xx error rate on url-shortener"
+            description: "{{ $value | humanizePercentage }} of requests are failing with 5xx."
+
+        - alert: UrlShortenerHighLatency
+          expr: |
+            histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{namespace="url-shortener", path!~"/metrics|/health|/ready"}[5m])))
+            > 0.5
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "High p95 latency on url-shortener"
+            description: "p95 latency is {{ $value | humanizeDuration }}."
+
+        - alert: UrlShortenerNoReadyPods
+          expr: kube_deployment_status_replicas_available{namespace="url-shortener", deployment="url-shortener"} == 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "url-shortener has no ready pods"
+            description: "The Service has no endpoints: all requests are failing."
