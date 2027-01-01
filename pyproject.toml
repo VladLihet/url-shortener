@@ -7,7 +7,7 @@ requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.168.4",
     "prometheus-client>=0.26.0",
-    "psycopg[binary]>=3.3.9",
+    "psycopg[binary]>=3.3.11",
     "sqlalchemy>=2.1.10",
     "uvicorn>=0.58.0",
 ]
